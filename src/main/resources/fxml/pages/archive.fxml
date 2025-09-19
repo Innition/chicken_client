@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/11.0.14-internal" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cn.lazylhxzzy.save_client.controller.pages.ArchiveController">
+    <!-- 顶部信息 -->
+    <top>
+        <HBox alignment="CENTER" spacing="10">
+            <Label style="-fx-font-size: 24px; -fx-font-weight: bold;" text="文件操作" />
+        </HBox>
+    </top>
+
+    <!-- 中部内容 -->
+    <center>
+        <VBox spacing="10">
+            <!-- 上部列表 -->
+            <TableView fx:id="processedTable" prefHeight="200">
+                <columns>
+                    <TableColumn fx:id="processedNameColumn" prefWidth="200" text="文件名" />
+                    <TableColumn fx:id="processedTypeColumn" prefWidth="100" text="类型" />
+                    <TableColumn fx:id="processedUploadTimeColumn" prefWidth="200" text="上传时间" />
+                </columns>
+            </TableView>
+
+            <!-- 操作按钮 -->
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <Button fx:id="backButton" onAction="#handleBack" text="←" visible="false" />
+                <Region HBox.hgrow="ALWAYS" />
+                <HBox alignment="CENTER" spacing="10">
+                    <Button fx:id="downloadButton" onAction="#handleDownload" text="下载" />
+                    <Button fx:id="uploadButton" onAction="#handleUpload" text="上传" />
+                    <Button fx:id="extractButton" onAction="#handleExtract" text="解压缩" />
+                    <Button fx:id="backupButton" onAction="#handleBackup" text="备份" />
+                    <Button fx:id="deleteButton" onAction="#handleDelete" text="删除" />
+                </HBox>
+                <Region HBox.hgrow="ALWAYS" />
+            </HBox>
+
+            <!-- 下部列表 -->
+            <TableView fx:id="localFilesTable" prefHeight="200">
+                <columns>
+                    <TableColumn fx:id="localNameColumn" prefWidth="200" text="文件名" />
+                    <TableColumn fx:id="localTypeColumn" prefWidth="100" text="类型" />
+                    <TableColumn fx:id="localModifyTimeColumn" prefWidth="200" text="上次修改时间" />
+                </columns>
+            </TableView>
+        </VBox>
+    </center>
+
+    <!-- 状态信息 -->
+    <bottom>
+        <VBox alignment="BOTTOM_LEFT" spacing="10">
+            <ProgressBar fx:id="progressBar" prefWidth="200" visible="false"/>
+            <Label fx:id="statusLabel" text="准备就绪" />
+        </VBox>
+    </bottom>
+</BorderPane>

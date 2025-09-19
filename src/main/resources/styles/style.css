@@ -1,0 +1,45 @@
+/* style.css */
+
+/* 通用按钮样式 */
+.icon-button {
+    -fx-background-color: transparent;
+    -fx-cursor: hand;
+    -fx-padding: 10; /* 内边距 */
+    -fx-alignment: center;
+}
+
+.icon-button:hover {
+    -fx-background-color: #3E4C60;
+}
+
+.active-button {
+    -fx-background-color: #1ABC9C;
+}
+
+/* 大按钮样式（顶部导航栏按钮） */
+.icon-button.large {
+    -fx-pref-width: 52px; /* 32px 图标 + 20px 内边距 */
+    -fx-pref-height: 52px;
+}
+
+/* 中按钮样式（左侧导航栏按钮） */
+.icon-button.medium {
+    -fx-pref-width: 44px; /* 24px 图标 + 20px 内边距 */
+    -fx-pref-height: 44px;
+}
+
+/* 当前页面信息标签样式 */
+.page-info-label {
+    -fx-text-fill: white;
+    -fx-font-size: 16px;
+}
+
+/* 切换按钮的样式 */
+.toggle-button {
+    -fx-fill: white;
+    -fx-stroke: grey;
+    -fx-stroke-width: 2;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 5, 0.5, 0, 0);
+    -fx-cursor: hand;
+    /* 通过代码控制 translateX，不需要在 CSS 中定义 */
+}

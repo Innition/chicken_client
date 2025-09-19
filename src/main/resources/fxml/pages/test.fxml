@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+
+<BorderPane prefHeight="100" prefWidth="200" stylesheets="@../../styles/style.css" xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/11.0.14-internal" fx:controller="cn.lazylhxzzy.save_client.controller.pages.ToggleSwitchController">
+    <center>
+        <StackPane alignment="CENTER_LEFT" prefHeight="50" prefWidth="75">
+            <!-- 导轨 -->
+            <Rectangle fx:id="track" arcHeight="30" arcWidth="30" fill="white" height="30" width="75" />
+            <!-- 切换按钮 -->
+            <Circle fx:id="toggleButton" fill="white" radius="15" stroke="grey" strokeWidth="2" translateX="0" />
+            <!-- 状态标签 -->
+            <Label fx:id="statusLabel" layoutX="30" layoutY="15" styleClass="label" text="关" />
+        </StackPane>
+    </center>
+</BorderPane>

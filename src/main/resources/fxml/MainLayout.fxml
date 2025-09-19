@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.control.Label?>
+<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="cn.lazylhxzzy.save_client.controller.MainController">
+    <!-- 顶部导航栏 -->
+    <top>
+        <fx:include source="navbar/TopNavBar.fxml" fx:id="topNavBar"/>
+    </top>
+
+    <!-- 左侧导航栏 -->
+    <left>
+        <fx:include source="navbar/SideNavBar.fxml" fx:id="sideNavBar"/>
+    </left>
+
+    <!-- 主内容区域 -->
+    <center>
+        <StackPane fx:id="mainContent" style="-fx-background-color: #F0F0F0;">
+            <children>
+                <Label text="主内容区域" />
+            </children>
+        </StackPane>
+    </center>
+</BorderPane>

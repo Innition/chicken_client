@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/11.0.14-internal" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cn.lazylhxzzy.save_client.controller.pages.TimerController">
+    <top>
+        <HBox alignment="CENTER" spacing="10">
+            <Label style="-fx-font-size: 24px; -fx-font-weight: bold;" text="定时服务" />
+        </HBox>
+    </top>
+    <!-- 中间主内容 -->
+    <center>
+        <VBox spacing="10" style="-fx-padding: 10;">
+            <!-- 上部状态显示 -->
+            <HBox spacing="10">
+                <HBox alignment="CENTER_LEFT">
+                    <VBox alignment="CENTER" spacing="30" style="-fx-padding: 10; -fx-border-color: black; -fx-border-width: 1 0 1 1;">
+                        <HBox alignment="CENTER_LEFT" spacing="10">
+                            <Label style="-fx-font-size: 14px; -fx-font-weight: bold;" text="开关" />
+                            <StackPane alignment="CENTER_LEFT" maxWidth="25">
+                                <!-- 导轨 -->
+                                <Rectangle fx:id="track" arcHeight="25" arcWidth="25" fill="white" height="25" stroke="grey" strokeWidth="2" width="50" />
+                                <!-- 切换按钮 -->
+                                <Circle fx:id="toggleButton" fill="white" radius="12.5" stroke="grey" strokeWidth="2" translateX="0" />
+                            </StackPane>
+
+                        </HBox>
+                        <HBox alignment="CENTER_LEFT" spacing="10">
+                            <Label style="-fx-font-size: 14px; -fx-font-weight: bold;" text="重启" />
+                            <StackPane maxWidth="25">
+                                <Rectangle fx:id="restartRectangle" arcHeight="25" arcWidth="25" fill="white" height="25" stroke="grey" strokeWidth="2" width="50" />
+                                <ImageView fx:id="restartImage" fitHeight="18" fitWidth="18" pickOnBounds="true" preserveRatio="true" smooth="true">
+                                    <Image url="@../../icons/restart.png" />
+                                </ImageView>
+                            </StackPane>
+
+                        </HBox>
+                        <HBox alignment="CENTER_LEFT" spacing="10">
+                            <Label style="-fx-font-size: 14px; -fx-font-weight: bold;" text="配置" />
+                            <StackPane maxWidth="25">
+                                <Rectangle fx:id="changeConfigRectangle" arcHeight="25" arcWidth="25" fill="white" height="25" stroke="grey" strokeWidth="2" width="50" />
+                                <ImageView fx:id="changeConfigImage" fitHeight="25" fitWidth="25" pickOnBounds="true" preserveRatio="true" smooth="true">
+                                    <Image url="@../../icons/config.png" />
+                                </ImageView>
+                            </StackPane>
+
+                        </HBox>
+                    </VBox>
+                    <VBox alignment="TOP_CENTER" spacing="10" style="-fx-padding: 10; -fx-border-color: black; -fx-border-width: 1;">
+                        <Label style="-fx-font-size: 14px; -fx-font-weight: bold;" text="当前状态：" />
+                        <HBox alignment="CENTER_LEFT" spacing="10">
+                            <!-- 左侧当前状态 -->
+                            <VBox spacing="10">
+                                <!-- 等待中状态 -->
+                                <VBox minWidth="160.0" spacing="10" style="-fx-border-color: black; -fx-border-radius: 3; -fx-border-width: 1; -fx-padding: 10;">
+                                    <HBox alignment="CENTER_LEFT" spacing="5">
+                                        <Label text="等待中..." />
+                                        <Region HBox.hgrow="ALWAYS" />
+                                        <Region fx:id="waitLight" prefHeight="15" prefWidth="15" style="-fx-background-color: grey; -fx-border-radius: 7.5; -fx-background-radius: 7.5;" />
+                                    </HBox>
+                                    <Label fx:id="nextCheckLabel" text="下次检查时间：..." />
+
+                                </VBox>
+                                <VBox minWidth="160.0" spacing="10" style="-fx-border-color: black; -fx-border-radius: 3; -fx-border-width: 1; -fx-padding: 10;">
+                                    <HBox alignment="CENTER_LEFT" spacing="5">
+                                        <Label text="正在上传..." />
+                                        <Region HBox.hgrow="ALWAYS" />
+                                        <Region fx:id="uploadLight" prefHeight="15" prefWidth="15" style="-fx-background-color: grey; -fx-border-radius: 7.5; -fx-background-radius: 7.5;" />
+                                    </HBox>
+                                    <HBox alignment="CENTER_LEFT" spacing="5">
+                                        <ProgressBar fx:id="uploadProgressBar" prefWidth="100" progress="0.0" />
+                                        <Label fx:id="uploadProgressLabel" text="0%" />
+                                    </HBox>
+                                </VBox>
+                                <!-- 右侧正在上传状态 -->
+
+                            </VBox>
+                            <VBox spacing="10.0">
+                                <VBox minWidth="160.0" spacing="10" style="-fx-border-color: black; -fx-border-radius: 3; -fx-border-width: 1; -fx-padding: 10;">
+                                    <HBox alignment="CENTER_LEFT" spacing="5">
+                                        <Label text="检查中..." />
+                                        <Region HBox.hgrow="ALWAYS" />
+                                        <Region fx:id="checkLight" prefHeight="15" prefWidth="15" style="-fx-background-color: grey; -fx-border-radius: 7.5; -fx-background-radius: 7.5;" />
+                                    </HBox>
+                                    <Label fx:id="checkLabel" text="等待中..." />
+                                    <VBox.margin>
+                                        <Insets />
+                                    </VBox.margin>
+                                </VBox>
+                                <VBox alignment="CENTER_RIGHT" maxWidth="160.0" spacing="10" style="-fx-padding: 10;" stylesheets="@../../styles/style.css">
+                                    <Label fx:id="statusLabel" maxWidth="200" style=" -fx-font-size: 14px;" text="准备就绪" wrapText="true" />
+                                </VBox>
+                                <opaqueInsets>
+                                    <Insets />
+                                </opaqueInsets>
+                                <HBox.margin>
+                                    <Insets />
+                                </HBox.margin>
+                            </VBox>
+                        </HBox>
+                    </VBox>
+                </HBox>
+                <!-- 右侧数据统计 -->
+                <VBox alignment="TOP_CENTER" spacing="20" style="-fx-padding: 10; -fx-border-color: black; -fx-border-width: 1;">
+                    <Label style="-fx-font-size: 14px; -fx-font-weight: bold;" text="上传统计：" />
+                    <HBox>
+                        <!-- 左侧统计信息 -->
+                        <HBox alignment="TOP_CENTER" maxHeight="-Infinity" spacing="10" style="-fx-padding: 10; -fx-border-color: black; -fx-border-width: 1;">
+                            <VBox alignment="TOP_RIGHT" spacing="5" style="-fx-padding: 10; -fx-spacing: 10;">
+                                <Label text="检查次数：" />
+                                <Label text="上传成功：" />
+                                <Label text="上传失败：" />
+                                <Label text="上次成功时间：" />
+                            </VBox>
+                            <VBox minWidth="140.0" spacing="5" style="-fx-padding: 10; -fx-spacing: 10;">
+                                <Label fx:id="checkCountLabel" text="0">
+                                    <graphic>
+                                        <Region prefHeight="10" prefWidth="10" style="-fx-background-color: gray; -fx-border-radius: 5; -fx-background-radius: 5;" />
+                                    </graphic>
+                                </Label>
+                                <Label fx:id="uploadSuccessLabel" graphicTextGap="5" text="0">
+                                    <graphic>
+                                        <Region prefHeight="10" prefWidth="10" style="-fx-background-color: green; -fx-border-radius: 5; -fx-background-radius: 5;" />
+                                    </graphic>
+                                </Label>
+                                <Label fx:id="uploadFailureLabel" graphicTextGap="5" text="0">
+                                    <graphic>
+                                        <Region prefHeight="10" prefWidth="10" style="-fx-background-color: red; -fx-border-radius: 5; -fx-background-radius: 5;" />
+                                    </graphic>
+                                </Label>
+                                <Label fx:id="lastSuccessTimeLabel" text="1234-56-78|12:34:56" />
+                            </VBox>
+                        </HBox>
+                        <!-- 右侧饼状图 -->
+                        <PieChart fx:id="uploadPieChart" prefHeight="200" prefWidth="200" />
+                    </HBox>
+                </VBox>
+            </HBox>
+
+            <!-- 中间文件列表显示 -->
+            <HBox spacing="10" style="-fx-border-color: black;-fx-padding: 10;">
+                <Label style="-fx-font-size: 14px; -fx-font-weight: bold;" text="文件列表" />
+                <!-- 这里可以添加更多的内容，根据需求 -->
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>

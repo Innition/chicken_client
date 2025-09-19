@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox alignment="TOP_CENTER" spacing="20" xmlns="http://javafx.com/javafx/11.0.14-internal" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cn.lazylhxzzy.save_client.controller.pages.SettingsController">
+    <children>
+        <Label style="-fx-font-size: 24px; -fx-font-weight: bold;" text="设置" />
+
+        <GridPane hgap="10" vgap="10">
+            <padding>
+                <Insets bottom="10" left="10" right="10" top="10" />
+            </padding>
+            <Label text="服务器地址：" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+            <TextField fx:id="serverUrlField" prefHeight="23.0" prefWidth="400.0" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+            <Label text="Oss下载链接：" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+            <TextField fx:id="ossUrlField" prefHeight="23.0" prefWidth="400.0" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+            <Label text="下载链接：" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+            <TextField fx:id="downloadUrlField" prefHeight="23.0" prefWidth="400.0" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+            <!-- 上传链接 -->
+            <Label text="上传链接：" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+            <TextField fx:id="uploadUrlField" prefHeight="23.0" prefWidth="400.0" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+
+            <!-- 存档位置 -->
+            <Label text="存档位置：" GridPane.columnIndex="0" GridPane.rowIndex="4" />
+            <TextField fx:id="folderPathField" prefHeight="23.0" prefWidth="500.0" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+
+            <!-- 自动更新时间 -->
+            <Label text="自动更新时间（分钟）：" GridPane.columnIndex="0" GridPane.rowIndex="5" />
+            <TextField fx:id="scheduleIntervalField" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+
+            <Label text="解压前自动备份旧存档：" GridPane.columnIndex="0" GridPane.rowIndex="6" />
+            <CheckBox fx:id="autoBackupBox" onAction="#onAutoBackup" GridPane.columnIndex="1" GridPane.rowIndex="6" />
+
+            <Label text="解压完成后自动删除压缩包：" GridPane.columnIndex="0" GridPane.rowIndex="7" />
+            <CheckBox fx:id="autoDeleteBox" GridPane.columnIndex="1" GridPane.rowIndex="7" />
+
+            <Label text="压缩文件下载完成后自动解压：" GridPane.columnIndex="0" GridPane.rowIndex="8" />
+            <StackPane fx:id="autoUnzipStack" alignment="CENTER_LEFT" GridPane.columnIndex="1" GridPane.rowIndex="8">
+            <CheckBox fx:id="autoUnzipBox" />
+            </StackPane>
+
+         <columnConstraints>
+            <ColumnConstraints />
+            <ColumnConstraints />
+         </columnConstraints>
+         <rowConstraints>
+            <RowConstraints />
+            <RowConstraints />
+            <RowConstraints />
+            <RowConstraints />
+            <RowConstraints />
+            <RowConstraints />
+            <RowConstraints />
+            <RowConstraints />
+            <RowConstraints />
+         </rowConstraints>
+        </GridPane>
+
+        <!-- 按钮区域 -->
+        <HBox alignment="CENTER_RIGHT" spacing="10" style="-fx-padding: 10 0 0 0;">
+            <children>
+                <Button fx:id="resetButton" prefWidth="100" text="恢复出生设置" />
+                <Button fx:id="discardButton" prefWidth="100" text="放弃更改" />
+                <Button fx:id="saveButton" prefWidth="100" text="保存" />
+            </children>
+        </HBox>
+    </children>
+</VBox>

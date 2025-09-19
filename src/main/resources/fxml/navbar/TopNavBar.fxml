@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+
+<HBox alignment="CENTER_LEFT" onMouseDragged="#handleMouseDragged" onMousePressed="#handleMousePressed" prefHeight="47.0" prefWidth="256.0" spacing="20" style="-fx-background-color: #104E8B;" xmlns="http://javafx.com/javafx/11.0.14-internal" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cn.lazylhxzzy.save_client.controller.TopNavBarController">
+    <!-- 主页按钮 -->
+    <children>
+        <Button fx:id="homeButton" onAction="#handlePageButtonAction" styleClass="icon-button large">
+            <graphic>
+                <ImageView fx:id="homeIcon" fitHeight="32" fitWidth="32">
+                    <image>
+                        <Image url="@../../icons/home.png" />
+                    </image>
+                </ImageView>
+            </graphic>
+        </Button>
+
+        <!-- 当前页面信息 -->
+        <Label fx:id="pageInfo" styleClass="page-info-label" text="主页" />
+
+        <!-- 右侧按钮容器 -->
+        <HBox alignment="CENTER_RIGHT" HBox.hgrow="ALWAYS">
+            <children>
+                <!-- 设置按钮 -->
+                <Button fx:id="settingsButton" onAction="#handlePageButtonAction" styleClass="icon-button large">
+                    <graphic>
+                        <ImageView fx:id="settingsIcon" fitHeight="32" fitWidth="32">
+                            <image>
+                                <Image url="@../../icons/settings.png" />
+                            </image>
+                        </ImageView>
+                    </graphic>
+                </Button>
+
+                <!-- 最小化按钮 -->
+                <Button fx:id="minimizeButton" onAction="#handleMinimizeButtonAction" styleClass="icon-button large">
+                    <graphic>
+                        <ImageView fx:id="minimizeIcon" fitHeight="32" fitWidth="32">
+                            <image>
+                                <Image url="@../../icons/minimize.png" />
+                            </image>
+                        </ImageView>
+                    </graphic>
+                </Button>
+
+                <!-- 关闭按钮 -->
+                <Button fx:id="closeButton" onAction="#handleCloseButtonAction" styleClass="icon-button large">
+                    <graphic>
+                        <ImageView fx:id="closeIcon" fitHeight="32" fitWidth="32">
+                            <image>
+                                <Image url="@../../icons/close.png" />
+                            </image>
+                        </ImageView>
+                    </graphic>
+                </Button>
+            </children>
+        </HBox>
+    </children>
+</HBox>
