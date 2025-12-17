@@ -1,20 +1,16 @@
 package cn.lazylhxzzy.save_client.controller.pages;
 
+import cn.lazylhxzzy.save_client.handler.FileHandler;
 import cn.lazylhxzzy.save_client.util.YamlConfigUtil;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import jakarta.annotation.PreDestroy;
 import javafx.animation.FillTransition;
 import javafx.animation.Interpolator;
 import javafx.animation.TranslateTransition;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.CheckBox;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextArea;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
@@ -31,28 +27,39 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.io.BufferedReader;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.net.MalformedURLException;
-import java.net.URL;
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 
 @Component
 @Slf4j
 public class FrpController {
 
-    private static final Path TOML_PATH = Paths.get("config", "frpc.toml");
+    private static final Path TOML_PATH = Paths.get("config", "frpc.toml").toAbsolutePath().normalize();
 
-    private boolean isOn = false;
+    // 共享状态，避免切换页面丢失
+    private static Process frpcProcess;
+    private static boolean running = false;
+    private static Instant startTime;
+    private static ScheduledExecutorService uptimeScheduler;
+    private static StringBuilder consoleBuffer = new StringBuilder();
+    private static Thread outputThread;
+    private static FrpController activeController;
+
     private TranslateTransition buttonOnTransition;
     private TranslateTransition buttonOffTransition;
     private FillTransition lightOnTransition;
@@ -101,63 +108,93 @@ public class FrpController {
     private YamlConfigUtil yamlConfigUtil;
 
     @Autowired
-    private cn.lazylhxzzy.save_client.handler.FileHandler fileHandler;
+    private FileHandler fileHandler;
+
+    @PreDestroy
+    private void shutdownFrpcOnExit() {
+        if (frpcProcess != null) {
+            frpcProcess.destroy();
+        }
+        if (uptimeScheduler != null) {
+            uptimeScheduler.shutdownNow();
+        }
+    }
 
     @FXML
     private void initialize() {
+        activeController = this;
         stateLabel.setText("未运行");
         pidLabel.setText("PID：-");
         uptimeLabel.setText("运行时长：-");
-
-        if (consoleOutputArea != null) {
-            consoleOutputArea.setEditable(false);
-            consoleOutputArea.setWrapText(true);
-        }
+        configPathField.setText(TOML_PATH.toString());
+        consoleOutputArea.setEditable(false);
+        consoleOutputArea.setWrapText(true);
 
         toggleButton.setFill(Color.WHITE);
         track.setFill(Color.WHITE);
-
         setupToggleAnimations();
         toggleButton.setOnMouseClicked(event -> toggleSwitch());
         track.setOnMouseClicked(event -> toggleSwitch());
+        configRectangle.setOnMouseClicked(event -> openConfigDialog());
+        configImage.setOnMouseClicked(event -> openConfigDialog());
+        openConfigButton.setOnAction(event -> openConfigDialog());
+        reloadConfigButton.setOnAction(event -> reloadConfigPath());
 
-        if (configRectangle != null) {
-            configRectangle.setOnMouseClicked(event -> openConfigDialog());
-        }
-        if (configImage != null) {
-            configImage.setOnMouseClicked(event -> openConfigDialog());
-        }
-        if (openConfigButton != null) {
-            openConfigButton.setOnAction(event -> openConfigDialog());
-        }
-        if (reloadConfigButton != null) {
-            reloadConfigButton.setOnAction(event -> reloadConfigPath());
+        // 恢复缓冲的控制台输出
+        if (consoleBuffer.length() > 0) {
+            consoleOutputArea.appendText(consoleBuffer.toString());
         }
 
+        // 根据是否有 frpc 地址控制可用性
         ObjectNode root = yamlConfigUtil.getConfigFromYaml(null);
         String frpcAddress = root.at("/frpc/address").asText("");
         updateFrpcAvailability(frpcAddress);
+
+        // 恢复运行状态
+        if (running) {
+            toggleButton.setTranslateX(track.getWidth() - toggleButton.getRadius() * 2);
+            track.setFill(Color.web("#4CAF50"));
+            stateLabel.setText("运行中");
+            if (frpcProcess != null) {
+                pidLabel.setText("PID：" + frpcProcess.pid());
+            }
+            startUptimeTicker();
+        }
     }
 
-    public void setRunning(boolean running) {
-        stateLabel.setText(running ? "运行中" : "未运行");
+    public void setRunning(boolean run) {
+        stateLabel.setText(run ? "运行中" : "未运行");
     }
 
     public void setConfigPath(String path) {
-        if (configPathField != null) {
-            configPathField.setText(path);
-        }
+        configPathField.setText(path);
     }
 
     public void setProcessInfo(String pidText, String uptimeText) {
-        pidLabel.setText(pidText);
-        uptimeLabel.setText(uptimeText);
+        if (pidLabel != null) {
+            pidLabel.setText(pidText);
+        }
+        if (uptimeLabel != null) {
+            uptimeLabel.setText(uptimeText);
+        }
+    }
+
+    public void syncFromTimer(boolean targetOn) {
+        Platform.runLater(() -> {
+            if (targetOn && !running) {
+                if (startFrpcProcess()) {
+                    running = true;
+                    applyOnVisual();
+                }
+            } else if (!targetOn && running) {
+                stopFrpcProcess();
+                running = false;
+                applyOffVisual();
+            }
+        });
     }
 
     public void appendConsoleLine(String line) {
-        if (consoleOutputArea == null) {
-            return;
-        }
         if (consoleOutputArea.getText().isEmpty()) {
             consoleOutputArea.appendText(line);
         } else {
@@ -191,16 +228,23 @@ public class FrpController {
         buttonOnTransition.setOnFinished(event -> enableToggle());
         buttonOffTransition.setOnFinished(event -> enableToggle());
 
-        if (!isOn) {
-            buttonOnTransition.play();
-            lightOnTransition.play();
-            setRunning(true);
+        if (!running) {
+            boolean started = startFrpcProcess();
+            if (started) {
+                buttonOnTransition.play();
+                lightOnTransition.play();
+                setRunning(true);
+                running = true;
+            } else {
+                enableToggle();
+            }
         } else {
+            stopFrpcProcess();
             buttonOffTransition.play();
             lightOffTransition.play();
             setRunning(false);
+            running = false;
         }
-        isOn = !isOn;
     }
 
     private void enableToggle() {
@@ -223,11 +267,10 @@ public class FrpController {
 
     private void updateFrpcAvailability(String frpcAddress) {
         boolean hasPath = frpcAddress != null && !frpcAddress.isBlank();
-        setConfigPath(hasPath ? frpcAddress : "");
         if (!hasPath) {
             setRunning(false);
             stateLabel.setText("未配置frpc.exe地址");
-            isOn = false;
+            running = false;
             toggleButton.setTranslateX(0);
             track.setFill(Color.WHITE);
         }
@@ -346,11 +389,11 @@ public class FrpController {
                 popupStage.close();
             } catch (IllegalArgumentException ex) {
                 showAlert(Alert.AlertType.ERROR, "校验错误", ex.getMessage());
-        } catch (Exception ex) {
-            log.error("保存 frpc 配置失败", ex);
-            showAlert(Alert.AlertType.ERROR, "保存失败", "保存配置时发生错误：" + ex.getMessage());
-        }
-    });
+            } catch (Exception ex) {
+                log.error("保存 frpc 配置失败", ex);
+                showAlert(Alert.AlertType.ERROR, "保存失败", "保存配置时发生错误：" + ex.getMessage());
+            }
+        });
         cancelButton.setOnAction(event -> popupStage.close());
 
         popupStage.setScene(new javafx.scene.Scene(layout, 520, 480));
@@ -403,9 +446,122 @@ public class FrpController {
         writeToml(serverAddr, sPort, token, proxyName, type, localIP, lPort, rPort);
         updateFrpcAvailability(frpcPath);
         setConfigPath(TOML_PATH.toString());
-        if (isOn) {
+        if (running) {
             restartToggleVisual();
         }
+    }
+
+    private boolean startFrpcProcess() {
+        if (frpcProcess != null && frpcProcess.isAlive()) {
+            running = true;
+            return true;
+        }
+        ObjectNode root = yamlConfigUtil.getConfigFromYaml(null);
+        String frpcAddress = root.at("/frpc/address").asText("");
+        if (frpcAddress == null || frpcAddress.isBlank()) {
+            showAlert(Alert.AlertType.ERROR, "未配置", "请先配置 frpc.exe 路径");
+            return false;
+        }
+        Path exePath = Paths.get(frpcAddress);
+        if (!Files.exists(exePath)) {
+            showAlert(Alert.AlertType.ERROR, "文件不存在", "未找到 frpc.exe，路径：" + exePath);
+            updateFrpcAvailability("");
+            return false;
+        }
+        if (!Files.exists(TOML_PATH)) {
+            showAlert(Alert.AlertType.ERROR, "配置缺失", "未找到 frpc.toml，路径：" + TOML_PATH);
+            return false;
+        }
+        try {
+            ProcessBuilder pb = new ProcessBuilder(exePath.toString(), "-c", TOML_PATH.toString());
+            pb.directory(exePath.getParent().toFile());
+            pb.redirectErrorStream(true);
+            frpcProcess = pb.start();
+            startTime = Instant.now();
+            setProcessInfo("PID：" + frpcProcess.pid(), "运行时长：00:00:00");
+            startUptimeTicker();
+            startOutputReader(frpcProcess);
+            running = true;
+            return true;
+        } catch (IOException e) {
+            log.error("启动 frpc 失败", e);
+            showAlert(Alert.AlertType.ERROR, "启动失败", e.getMessage());
+            return false;
+        }
+    }
+
+    private void stopFrpcProcess() {
+        if (frpcProcess != null) {
+            frpcProcess.destroy();
+            frpcProcess = null;
+        }
+        stopUptimeTicker();
+        startTime = null;
+        setProcessInfo("PID：-", "运行时长：-");
+    }
+
+    private void startOutputReader(Process process) {
+        if (outputThread != null && outputThread.isAlive()) {
+            return;
+        }
+        outputThread = new Thread(() -> {
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    appendConsoleLineShared(line);
+                }
+            } catch (IOException e) {
+                log.warn("读取 frpc 输出失败", e);
+            }
+        });
+        outputThread.setDaemon(true);
+        outputThread.start();
+    }
+
+    private void startUptimeTicker() {
+        stopUptimeTicker();
+        uptimeScheduler = Executors.newSingleThreadScheduledExecutor();
+        uptimeScheduler.scheduleAtFixedRate(() -> {
+            if (startTime == null) {
+                return;
+            }
+            java.time.Duration d = java.time.Duration.between(startTime, Instant.now());
+            long seconds = d.getSeconds();
+            long h = seconds / 3600;
+            long m = (seconds % 3600) / 60;
+            long s = seconds % 60;
+            String text = String.format("运行时长：%02d:%02d:%02d", h, m, s);
+            if (activeController != null && activeController.uptimeLabel != null) {
+                Platform.runLater(() -> activeController.uptimeLabel.setText(text));
+            }
+        }, 0, 1, TimeUnit.SECONDS);
+    }
+
+    private void stopUptimeTicker() {
+        if (uptimeScheduler != null) {
+            uptimeScheduler.shutdownNow();
+            uptimeScheduler = null;
+        }
+    }
+
+    private void applyOnVisual() {
+        if (toggleButton != null && track != null) {
+            toggleButton.setTranslateX(track.getWidth() - toggleButton.getRadius() * 2);
+            track.setFill(Color.web("#4CAF50"));
+        }
+        setRunning(true);
+        if (frpcProcess != null && pidLabel != null) {
+            pidLabel.setText("PID：" + frpcProcess.pid());
+        }
+    }
+
+    private void applyOffVisual() {
+        if (toggleButton != null && track != null) {
+            toggleButton.setTranslateX(0);
+            track.setFill(Color.WHITE);
+        }
+        setRunning(false);
+        setProcessInfo("PID：-", "运行时长：-");
     }
 
     private Path downloadFrpcWithExclusion(Stage owner) throws IOException {
@@ -417,8 +573,8 @@ public class FrpController {
         alert.setHeaderText("frpc 可能被 Windows 防病毒拦截");
         alert.setContentText("是否将 " + frpDir + " 添加到防病毒排除列表？");
         alert.initOwner(owner);
-        Optional<javafx.scene.control.ButtonType> result = alert.showAndWait();
-        if (result.isEmpty() || result.get() != javafx.scene.control.ButtonType.OK) {
+        Optional<ButtonType> result = alert.showAndWait();
+        if (result.isEmpty() || result.get() != ButtonType.OK) {
             return null;
         }
 
@@ -593,6 +749,20 @@ public class FrpController {
         private String localIP;
         private int localPort;
         private int remotePort;
+    }
+
+    private void appendConsoleLineShared(String line) {
+        synchronized (FrpController.class) {
+            if (consoleBuffer.length() > 0) {
+                consoleBuffer.append(System.lineSeparator());
+            }
+            consoleBuffer.append(line);
+        }
+        Platform.runLater(() -> {
+            if (activeController != null) {
+                activeController.appendConsoleLine(line);
+            }
+        });
     }
 
     private void showAlert(Alert.AlertType alertType, String title, String message) {

@@ -174,7 +174,6 @@ public class ArchiveController {
         backButton.setVisible(true);
     }
     private void loadProcessedList() {
-        // TODO: 调用接口获取 processedList 数据
         JsonNode res = httpClientUtil.getMethod("/save/save-list");
         List<Save> saveList = objectMapper.convertValue(res, new TypeReference<>() {
         });
@@ -196,7 +195,6 @@ public class ArchiveController {
     }
 
     private List<LocalFile> loadLocalFolderFiles(String folderPathParam) {
-        // TODO: 获取指定路径下的文件和文件夹
         return FileHandler.getLocalFiles(folderPathParam==null ? currentFolderPath : folderPathParam);
     }
 
@@ -291,8 +289,6 @@ public class ArchiveController {
                 @Override
                 public void onFinish() {}
             };
-            // TODO: 调用下载接口
-            // 示例处理
             new Thread(() -> {
                 try {
                     httpClientUtil.downloadFile(new URL(selected.getDownloadUrl()),null,progressListener,resultListener);
@@ -340,11 +336,7 @@ public class ArchiveController {
                     });
                 }
             };
-            // TODO: 调用上传接口
-            // 示例处理
             new Thread(() -> {
-//                    fwt.setParams(currentFolderPath+"\\"+selected.getName(),uploadUrl);
-//                    fwt.upload();
                 File folder = new File(currentFolderPath+"\\"+selected.getName());
                 File zipFile = FileHandler.zipFolder(folder, null , null);
                 httpClientUtil.uploadFile(uploadUrl, zipFile, progressListener, resultListener);
@@ -386,8 +378,6 @@ public class ArchiveController {
         LocalFile selected = localFilesTable.getSelectionModel().getSelectedItem();
         if (selected != null) {
             setStatus("正在备份...");
-            // TODO: 调用备份接口
-            // 示例处理
             new Thread(() -> {
                 try {
                     FileHandler.backupZipFolder(currentFolderPath+"\\"+selected.getName()

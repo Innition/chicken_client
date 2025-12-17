@@ -107,7 +107,7 @@ public class TimerController {
     private double scheduleInterval; // 定时任务间隔（分钟）
     private String folderPath;
     private String uploadUrl; // 假设上传的 URL
-
+    private boolean exitWithGame;
     // 状态记录
 //    private int checkCount = 4;
 //    private int unchangedCount = 0;
@@ -138,6 +138,9 @@ public class TimerController {
 
     @Autowired
     private ConfigRefreshService configRefreshService;
+
+    @Autowired
+    private FrpController frpController;
 
     @Autowired
     private ScheduleHandler scheduleHandler;
@@ -181,6 +184,7 @@ public class TimerController {
         this.interval = (int)(this.scheduleInterval*60); // 从配置中获取 interval
         this.folderPath = root.at("/my/folder/path").asText(); // 从配置中获取 folderPath
         this.uploadUrl = root.at("/my/upload/url").asText(); // 从配置中获取 uploadUrl
+        this.exitWithGame = root.at("/timer/exitWithGame").asBoolean(); // 从配置中获取 exitWithGame
 
         toggleButton.setFill(Color.WHITE);
         track.setFill(Color.WHITE);
@@ -283,6 +287,13 @@ public class TimerController {
         }
         // 更新开关状态
         isOn = !isOn;
+        syncFrpWithTimer(isOn);
+    }
+    private void syncFrpWithTimer(boolean targetOn) {
+        ObjectNode cfg = yamlConfigUtil.getConfigFromYaml(null);
+        if (cfg.at("/frpc/followTimer").asBoolean(false)) {
+            frpController.syncFromTimer(targetOn);
+        }
     }
     private void setCron() {
         int intervalMinutes, intervalSeconds;
@@ -426,6 +437,9 @@ public class TimerController {
         Label folderPathLabel = new Label("文件夹路径：");
         TextField folderPathField = new TextField(folderPath);
 
+        CheckBox exitWithGameCheck = new CheckBox("跟随游戏进程关闭");
+        exitWithGameCheck.setSelected(exitWithGame);
+
         Button saveButton = new Button("保存");
         Button cancelButton = new Button("取消");
 
@@ -433,7 +447,7 @@ public class TimerController {
         buttonBox.setSpacing(10);
         buttonBox.setStyle("-fx-alignment: center;");
 
-        VBox layout = new VBox(10, intervalLabel, intervalField, folderPathLabel, folderPathField, buttonBox);
+        VBox layout = new VBox(10, intervalLabel, intervalField, folderPathLabel, folderPathField, exitWithGameCheck, buttonBox);
         layout.setPadding(new Insets(20));
 
         Scene scene = new Scene(layout, 400, 250);
@@ -444,7 +458,7 @@ public class TimerController {
             try {
                 double newInterval = Double.parseDouble(intervalField.getText());
                 String newFolderPath = folderPathField.getText();
-
+                boolean newExit = exitWithGameCheck.isSelected();
                 if (newInterval <= 0) {
                     showAlert(Alert.AlertType.ERROR, "错误", "定时检查间隔必须为正数");
                     return;
@@ -457,7 +471,9 @@ public class TimerController {
                 }
                 // 更新配置
                 this.interval = (int)(newInterval*60);
-                handleSaveConfig(newInterval, newFolderPath);
+                this.folderPath = newFolderPath;
+                this.exitWithGame = newExit;
+                handleSaveConfig(newInterval, newFolderPath,newExit);
                 popupStage.close();
                 // 重新启动定时任务
 //                if (isOn) {
@@ -481,10 +497,11 @@ public class TimerController {
         alert.setContentText(message);
         alert.showAndWait();
     }
-    private void handleSaveConfig(double newInterval, String newFolderPath) {
+    private void handleSaveConfig(double newInterval, String newFolderPath, boolean newExit) {
         Map<String, Object> updates = new HashMap<>();
         updates.put("my.schedule.interval", newInterval);
         updates.put("my.folder.path", newFolderPath);
+        updates.put("timer.exitWithGame", newExit);
         yamlConfigUtil.updateConfigToYaml(updates,null);
         configRefreshService.refreshConfigurations();
     }
