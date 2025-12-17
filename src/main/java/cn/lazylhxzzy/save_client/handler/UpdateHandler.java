@@ -4,7 +4,6 @@ import cn.lazylhxzzy.save_client.controller.pages.FrpController;
 import cn.lazylhxzzy.save_client.util.HttpClientUtil;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import javafx.application.Platform;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -74,10 +73,12 @@ public class UpdateHandler {
             // 获取当前正在执行的可执行文件的路径（示例以获取当前类所在路径代替）
             String currentDirPath = System.getProperty("user.dir");
             File currentDir = new File(currentDirPath);
+            long pid = ProcessHandle.current().pid();
             // 创建update.bat内容
             String batContent = "@echo off\r\n"
                     + "cd /d %~dp0\r\n"
                     + "ping 127.0.0.1 -n 3 >nul\r\n" // 延时约2秒
+                    + "taskkill /f /pid " + pid + "\r\n"
                     + "del \"ChickenUpload.exe\"\r\n"
                     + "for /f \"delims=\" %%f in ('dir /b ChickenUpload-*.exe') do ren \"%%f\" \"ChickenUpload.exe\"\r\n"
                     + "start \"\" \"ChickenUpload.exe\"\r\n"
@@ -91,11 +92,6 @@ public class UpdateHandler {
             // 为命令加上引号
             String command = "cmd /c start \"\" \"" + batFile.getAbsolutePath() + "\"";
             Runtime.getRuntime().exec(command);
-            // 当前程序退出，释放对exe的占用，便于bat删除和重命名
-            scheduleHandler.stopAllTask();
-            frpController.stopFrpcProcess();
-            Platform.exit();
-            System.exit(0);
 
         } catch (Exception e) {
             e.printStackTrace();
