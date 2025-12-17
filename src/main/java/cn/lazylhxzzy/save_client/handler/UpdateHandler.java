@@ -73,9 +73,9 @@ public class UpdateHandler {
             String batContent = "@echo off\r\n"
                     + "cd /d %~dp0\r\n"
                     + "ping 127.0.0.1 -n 3 >nul\r\n" // 延时约2秒
-                    + "del \"SaveUpload.exe\"\r\n"
-                    + "for /f \"delims=\" %%f in ('dir /b SaveUpload-*.exe') do ren \"%%f\" \"SaveUpload.exe\"\r\n"
-                    + "start \"\" \"SaveUpload.exe\"\r\n"
+                    + "del \"ChickenUpload.exe\"\r\n"
+                    + "for /f \"delims=\" %%f in ('dir /b ChickenUpload-*.exe') do ren \"%%f\" \"ChickenUpload.exe\"\r\n"
+                    + "start \"\" \"ChickenUpload.exe\"\r\n"
                     + "exit\r\n";
             File batFile = new File(currentDir, "update.bat");
 
