@@ -1,12 +1,71 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
 
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/11.0.14-internal" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cn.lazylhxzzy.save_client.controller.pages.FrpController">
+<BorderPane xmlns="http://javafx.com/javafx/11.0.14-internal" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cn.lazylhxzzy.save_client.controller.pages.FrpController">
     <top>
         <HBox alignment="CENTER" spacing="10">
             <Label style="-fx-font-size: 24px; -fx-font-weight: bold;" text="FRP" />
         </HBox>
     </top>
+    <center>
+        <VBox spacing="12" style="-fx-padding: 12;">
+            <HBox spacing="12">
+                <VBox alignment="CENTER_LEFT" spacing="12" style="-fx-padding: 10; -fx-border-color: black; -fx-border-width: 1;">
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <Label style="-fx-font-size: 14px; -fx-font-weight: bold;" text="开关" />
+                        <StackPane alignment="CENTER_LEFT" maxWidth="25">
+                            <Rectangle fx:id="track" arcHeight="25" arcWidth="25" fill="white" height="25" stroke="grey" strokeWidth="2" width="50" />
+                            <Circle fx:id="toggleButton" fill="white" radius="12.5" stroke="grey" strokeWidth="2" translateX="0" />
+                        </StackPane>
+                    </HBox>
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <Label style="-fx-font-size: 14px; -fx-font-weight: bold;" text="重启" />
+                        <StackPane maxWidth="25">
+                            <Rectangle fx:id="restartRectangle" arcHeight="25" arcWidth="25" fill="white" height="25" stroke="grey" strokeWidth="2" width="50" />
+                            <ImageView fx:id="restartImage" fitHeight="18" fitWidth="18" pickOnBounds="true" preserveRatio="true" smooth="true">
+                                <Image url="@../../icons/restart.png" />
+                            </ImageView>
+                        </StackPane>
+                    </HBox>
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <Label style="-fx-font-size: 14px; -fx-font-weight: bold;" text="配置" />
+                        <StackPane maxWidth="25">
+                            <Rectangle fx:id="configRectangle" arcHeight="25" arcWidth="25" fill="white" height="25" stroke="grey" strokeWidth="2" width="50" />
+                            <ImageView fx:id="configImage" fitHeight="22" fitWidth="22" pickOnBounds="true" preserveRatio="true" smooth="true">
+                                <Image url="@../../icons/config.png" />
+                            </ImageView>
+                        </StackPane>
+                    </HBox>
+                </VBox>
+                <VBox spacing="10" style="-fx-padding: 10; -fx-border-color: black; -fx-border-width: 1; -fx-pref-width: 360;">
+                    <Label style="-fx-font-size: 14px; -fx-font-weight: bold;" text="FRP 状态" />
+                    <HBox alignment="CENTER_LEFT" spacing="8">
+                        <Label text="状态：" />
+                        <Label fx:id="stateLabel" style="-fx-font-weight: bold;" text="未运行" />
+                    </HBox>
+                    <VBox spacing="6">
+                        <Label style="-fx-font-weight: bold;" text="当前配置" />
+                        <TextField fx:id="configPathField" editable="false" promptText="config/frpc.toml" />
+                        <HBox alignment="CENTER_LEFT" spacing="8">
+                            <Button fx:id="openConfigButton" mnemonicParsing="false" text="打开配置" />
+                            <Button fx:id="reloadConfigButton" mnemonicParsing="false" text="重新加载" />
+                        </HBox>
+                    </VBox>
+                    <VBox spacing="6">
+                        <Label style="-fx-font-weight: bold;" text="进程信息" />
+                        <Label fx:id="pidLabel" text="PID：-" />
+                        <Label fx:id="uptimeLabel" text="运行时长：-" />
+                    </VBox>
+                </VBox>
+            </HBox>
+            <VBox spacing="6" style="-fx-padding: 10; -fx-border-color: black; -fx-border-width: 1;">
+                <Label style="-fx-font-size: 14px; -fx-font-weight: bold;" text="控制台输出" />
+                <TextArea fx:id="consoleOutputArea" editable="false" prefHeight="220.0" promptText="frpc 输出将显示在这里..." wrapText="true" />
+            </VBox>
+        </VBox>
+    </center>
 </BorderPane>

@@ -5,11 +5,7 @@
 <?import javafx.scene.image.*?>
 <?import javafx.scene.layout.*?>
 
-<VBox alignment="TOP_CENTER" prefHeight="136.0"
-      prefWidth="47.0" spacing="10.0" style="-fx-background-color: #4F94CD;"
-      xmlns="http://javafx.com/javafx/11.0.14-internal" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="cn.lazylhxzzy.save_client.controller.SideNavBarController"
-      stylesheets="@../../styles/style.css">
+<VBox alignment="TOP_CENTER" prefHeight="136.0" prefWidth="47.0" spacing="10.0" style="-fx-background-color: #4F94CD;" stylesheets="@../../styles/style.css" xmlns="http://javafx.com/javafx/11.0.14-internal" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cn.lazylhxzzy.save_client.controller.SideNavBarController">
     <children>
         <!-- 存档按钮 -->
         <Button fx:id="archiveButton" onAction="#handlePageButtonAction" styleClass="icon-button medium">
@@ -42,11 +38,6 @@
                     </image>
                 </ImageView>
             </graphic>
-        </Button>
-
-
-        <Button fx:id="testButton" onAction="#handlePageButtonAction" styleClass="icon-button medium"
-                text="test">
         </Button>
 
     </children>

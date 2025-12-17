@@ -17,8 +17,6 @@ public class SideNavBarController {
     @FXML
     private Button frpButton;
 
-    @FXML
-    private Button testButton;
 
     @FXML
     private void handlePageButtonAction(ActionEvent event) {
