@@ -9,6 +9,7 @@ import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
 import java.io.File;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -74,48 +75,7 @@ public class FileWatcherTask implements Runnable {
                 resultListener.onStart();
                 isUploading.set(true);
                 lastModifiedTime.set(latestModification);
-                // 压缩文件夹
-                File zipFile = FileHandler.zipFolder(folder, null, null);
-                if (zipFile != null) {
-                    // 上传文件
-                    httpClientUtil.uploadFile(uploadUrl, zipFile,
-                            progressListener,
-                            new ResultListener() {
-                                @Override
-                                public void onStart(){}
-
-                                @Override
-                                public void onSuccess(String message) {
-                                    log.info("文件夹更新已上传: {}", zipFile.getName());
-                                    lastSuccessTime.set(String.valueOf((Instant.now().atZone(ZoneId.systemDefault()))).split("\\.")[0].replace("T", "|"));
-                                    successTimes.set(successTimes.get() + 1);
-                                    resultListener.onSuccess(message);
-                                }
-
-                                @Override
-                                public void onFailure(Exception e) {
-                                    log.error("文件夹上传失败: " + e.getMessage());
-                                    uploadTimesAndAvoidSql.set(uploadTimesAndAvoidSql.get() + 1);
-                                    if (httpClientUtil.uploadOssFile(zipFile)) {
-                                        log.info("文件夹更新已上传(OSS): {}", zipFile.getName());
-                                        lastSuccessTime.set(String.valueOf((Instant.now().atZone(ZoneId.systemDefault()))).split("\\.")[0].replace("T", "|"));
-                                        successTimes.set(successTimes.get() + 1);
-                                        resultListener.onSuccess("文件夹更新已上传(OSS)");
-                                    } else {
-                                        log.error("文件夹上传失败");
-                                        failTimes.set(failTimes.get() + 1);
-                                        resultListener.onFailure(e);
-                                    }
-                                }
-
-                                @Override
-                                public void onFinish() {
-                                    isUploading.set(false);
-                                    uploadTimes.set(uploadTimes.get() + 1);
-                                    resultListener.onFinish();
-                                }
-                            });
-                }
+                this.upload();
             } else {
                 unchangedTimes.set(unchangedTimes.get() + 1);
                 log.info("文件夹未更新");
@@ -126,6 +86,50 @@ public class FileWatcherTask implements Runnable {
             log.error("文件夹上传失败{}", e.getMessage());
             resultListener.onFailure(e);
             resultListener.onFinish();
+        }
+    }
+    public void upload() {
+        // 压缩文件夹
+        File zipFile = FileHandler.zipFolder(folder, null, null);
+        if (zipFile != null) {
+            // 上传文件
+            httpClientUtil.uploadFile(uploadUrl, zipFile,
+                    progressListener,
+                    new ResultListener() {
+                        @Override
+                        public void onStart(){}
+
+                        @Override
+                        public void onSuccess(String message) {
+                            log.info("文件夹更新已上传: {}", zipFile.getName());
+                            lastSuccessTime.set(String.valueOf((Instant.now().atZone(ZoneId.systemDefault()))).split("\\.")[0].replace("T", "|"));
+                            successTimes.set(successTimes.get() + 1);
+                            resultListener.onSuccess(message);
+                        }
+
+                        @Override
+                        public void onFailure(Exception e) {
+                            log.error("文件夹上传失败: " + e.getMessage());
+                            uploadTimesAndAvoidSql.set(uploadTimesAndAvoidSql.get() + 1);
+                            if (httpClientUtil.uploadOssFile(zipFile)) {
+                                log.info("文件夹更新已上传(OSS): {}", zipFile.getName());
+                                lastSuccessTime.set(String.valueOf((Instant.now().atZone(ZoneId.systemDefault()))).split("\\.")[0].replace("T", "|"));
+                                successTimes.set(successTimes.get() + 1);
+                                resultListener.onSuccess("文件夹更新已上传(OSS)");
+                            } else {
+                                log.error("文件夹上传失败");
+                                failTimes.set(failTimes.get() + 1);
+                                resultListener.onFailure(e);
+                            }
+                        }
+
+                        @Override
+                        public void onFinish() {
+                            isUploading.set(false);
+                            uploadTimes.set(uploadTimes.get() + 1);
+                            resultListener.onFinish();
+                        }
+                    });
         }
     }
 }

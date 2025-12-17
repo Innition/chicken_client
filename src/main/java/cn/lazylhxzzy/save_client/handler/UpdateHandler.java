@@ -1,8 +1,10 @@
 package cn.lazylhxzzy.save_client.handler;
 
+import cn.lazylhxzzy.save_client.controller.pages.FrpController;
 import cn.lazylhxzzy.save_client.util.HttpClientUtil;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import javafx.application.Platform;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -31,7 +33,10 @@ public class UpdateHandler {
     private HttpClientUtil httpClientUtil;
     @Autowired
     private FileHandler fileHandler;
-
+    @Autowired
+    private ScheduleHandler scheduleHandler;
+    @Autowired
+    private FrpController frpController;
     public void update(String version) throws IOException{
         URL downloadUrl = new URL(versionDownloadUrl.replace("version", version));
         String path = "C:/Program Files (x86)/ChickenUpload";
@@ -64,7 +69,7 @@ public class UpdateHandler {
         }
     }
 
-    public static void selfUpdate(){
+    public void selfUpdate(){
         try {
             // 获取当前正在执行的可执行文件的路径（示例以获取当前类所在路径代替）
             String currentDirPath = System.getProperty("user.dir");
@@ -87,6 +92,9 @@ public class UpdateHandler {
             String command = "cmd /c start \"\" \"" + batFile.getAbsolutePath() + "\"";
             Runtime.getRuntime().exec(command);
             // 当前程序退出，释放对exe的占用，便于bat删除和重命名
+            scheduleHandler.stopAllTask();
+            frpController.stopFrpcProcess();
+            Platform.exit();
             System.exit(0);
 
         } catch (Exception e) {

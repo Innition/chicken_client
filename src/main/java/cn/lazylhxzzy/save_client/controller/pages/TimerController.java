@@ -108,6 +108,7 @@ public class TimerController {
     private String folderPath;
     private String uploadUrl; // 假设上传的 URL
     private boolean exitWithGame;
+    private boolean uploadWithExit;
     // 状态记录
 //    private int checkCount = 4;
 //    private int unchangedCount = 0;
@@ -185,6 +186,7 @@ public class TimerController {
         this.folderPath = root.at("/my/folder/path").asText(); // 从配置中获取 folderPath
         this.uploadUrl = root.at("/my/upload/url").asText(); // 从配置中获取 uploadUrl
         this.exitWithGame = root.at("/timer/exitWithGame").asBoolean(); // 从配置中获取 exitWithGame
+        this.uploadWithExit = root.at("/timer/uploadWithExit").asBoolean(); // 从配置中获取 uploadWithExit
 
         toggleButton.setFill(Color.WHITE);
         track.setFill(Color.WHITE);
@@ -288,6 +290,28 @@ public class TimerController {
         // 更新开关状态
         isOn = !isOn;
         syncFrpWithTimer(isOn);
+    }
+    public void stopFromGameExit(boolean uploadAfter) {
+        Platform.runLater(() -> {
+            if (isOn) {
+                if (toggleButton != null && track != null) {
+                    toggleSwitch(null);
+                } else {
+                    stopScheduledTask();
+                    isOn = false;
+                }
+            }
+            if (uploadAfter) {
+                new Thread(() -> {
+                    try {
+                        fwt.upload();
+                        setParams();
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+                }).start();
+            }
+        });
     }
     private void syncFrpWithTimer(boolean targetOn) {
         ObjectNode cfg = yamlConfigUtil.getConfigFromYaml(null);
@@ -440,6 +464,9 @@ public class TimerController {
         CheckBox exitWithGameCheck = new CheckBox("跟随游戏进程关闭");
         exitWithGameCheck.setSelected(exitWithGame);
 
+        CheckBox uploadWithExitCheck = new CheckBox("跟随关闭时进行上传（注意需开启上一选项）");
+        uploadWithExitCheck.setSelected(uploadWithExit);
+
         Button saveButton = new Button("保存");
         Button cancelButton = new Button("取消");
 
@@ -447,7 +474,7 @@ public class TimerController {
         buttonBox.setSpacing(10);
         buttonBox.setStyle("-fx-alignment: center;");
 
-        VBox layout = new VBox(10, intervalLabel, intervalField, folderPathLabel, folderPathField, exitWithGameCheck, buttonBox);
+        VBox layout = new VBox(10, intervalLabel, intervalField, folderPathLabel, folderPathField, exitWithGameCheck, uploadWithExitCheck, buttonBox);
         layout.setPadding(new Insets(20));
 
         Scene scene = new Scene(layout, 400, 250);
@@ -458,7 +485,8 @@ public class TimerController {
             try {
                 double newInterval = Double.parseDouble(intervalField.getText());
                 String newFolderPath = folderPathField.getText();
-                boolean newExit = exitWithGameCheck.isSelected();
+                boolean newExitWithGame = exitWithGameCheck.isSelected();
+                boolean newUploadWithExit = uploadWithExitCheck.isSelected();
                 if (newInterval <= 0) {
                     showAlert(Alert.AlertType.ERROR, "错误", "定时检查间隔必须为正数");
                     return;
@@ -472,8 +500,9 @@ public class TimerController {
                 // 更新配置
                 this.interval = (int)(newInterval*60);
                 this.folderPath = newFolderPath;
-                this.exitWithGame = newExit;
-                handleSaveConfig(newInterval, newFolderPath,newExit);
+                this.exitWithGame = newExitWithGame;
+                this.uploadWithExit = newUploadWithExit;
+                handleSaveConfig(newInterval, newFolderPath,newExitWithGame,newUploadWithExit);
                 popupStage.close();
                 // 重新启动定时任务
 //                if (isOn) {
@@ -497,11 +526,12 @@ public class TimerController {
         alert.setContentText(message);
         alert.showAndWait();
     }
-    private void handleSaveConfig(double newInterval, String newFolderPath, boolean newExit) {
+    private void handleSaveConfig(double newInterval, String newFolderPath, boolean newExitWithGame, boolean newUploadWithExit) {
         Map<String, Object> updates = new HashMap<>();
         updates.put("my.schedule.interval", newInterval);
         updates.put("my.folder.path", newFolderPath);
-        updates.put("timer.exitWithGame", newExit);
+        updates.put("timer.exitWithGame", newExitWithGame);
+        updates.put("timer.uploadWithExit", newUploadWithExit);
         yamlConfigUtil.updateConfigToYaml(updates,null);
         configRefreshService.refreshConfigurations();
     }

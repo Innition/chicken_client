@@ -490,7 +490,7 @@ public class FrpController {
         }
     }
 
-    private void stopFrpcProcess() {
+    public void stopFrpcProcess() {
         if (frpcProcess != null) {
             frpcProcess.destroy();
             frpcProcess = null;
@@ -498,6 +498,16 @@ public class FrpController {
         stopUptimeTicker();
         startTime = null;
         setProcessInfo("PID：-", "运行时长：-");
+    }
+
+    public void stopFromGameExit() {
+        Platform.runLater(() -> {
+            if (running) {
+                stopFrpcProcess();
+                applyOffVisual();
+                running = false;
+            }
+        });
     }
 
     private void startOutputReader(Process process) {
